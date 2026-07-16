@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -32,9 +33,7 @@ public class PagosRepositoryImpl implements PagosRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from pagos where pagoactivo is true order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -44,9 +43,7 @@ public class PagosRepositoryImpl implements PagosRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from pagos where pagoactivo is true order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -75,7 +72,7 @@ public class PagosRepositoryImpl implements PagosRepository {
 	@Override
 	public JsonObject update(String pagos) {
 		log.info("Actualizando \n"+pagos.toString());
-		JsonObject jsonPagos = new Gson().fromJson(pagos, JsonObject.class);
+		JsonObject jsonPagos = JsonUtils.fromJson(pagos, JsonObject.class);
 		jsonPagos.addProperty("pagofechamodificacion", Utils.getFechaActual());
 		Object[] parametros = {
 				jsonPagos.get("pagoestatusid").getAsString(), jsonPagos.get("pagoimporte").getAsDouble(), 
@@ -89,7 +86,7 @@ public class PagosRepositoryImpl implements PagosRepository {
 	@Override
 	public JsonObject save(String pago) {
 		log.info("Guardado \n"+pago.toString());
-		JsonObject jsonPagos = new Gson().fromJson(pago, JsonObject.class);
+		JsonObject jsonPagos = JsonUtils.fromJson(pago, JsonObject.class);
 		
 		jsonPagos.addProperty("pagoid", jdbcTemplate.queryForObject("SELECT nextval('pagos_pagoid_seq') as id;", Long.class));
 		jsonPagos.addProperty("pagofechacreacion", Utils.getFechaActual());

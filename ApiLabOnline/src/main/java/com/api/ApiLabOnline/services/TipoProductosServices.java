@@ -1,10 +1,11 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.api.ApiLabOnline.repository.TipoProductosRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -26,7 +27,7 @@ public class TipoProductosServices {
 	}
 	
 	public JsonObject saveOrUpdate(String tipoproducto) {
-		JsonObject jsonTipoProducto = new Gson().fromJson(tipoproducto, JsonObject.class);
+		JsonObject jsonTipoProducto = JsonUtils.fromJson(tipoproducto, JsonObject.class);
 		if(jsonTipoProducto.has("tipoproductoid") && jsonTipoProducto.get("tipoproductoid")!=null 
 				&& jsonTipoProducto.get("tipoproductoid").getAsInt()>0)
 			return tipoProductosRepository.update(tipoproducto);

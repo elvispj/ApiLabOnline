@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -30,9 +31,7 @@ public class CitasRepositoryImpl implements CitasRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {"CAN"};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from doctorcitas where citaestatusid!=? order by citafecha ", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -41,9 +40,7 @@ public class CitasRepositoryImpl implements CitasRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {"CAN",limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from doctorcitas where citaestatusid!=? order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -52,9 +49,7 @@ public class CitasRepositoryImpl implements CitasRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {"CAN",doctorid};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from doctorcitas where citaestatusid!=? and doctorid=? order by citafecha desc", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -63,9 +58,7 @@ public class CitasRepositoryImpl implements CitasRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {"CAN",pacienteid};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from doctorcitas where citaestatusid!=? and pacienteid=? order by citafecha desc", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -84,7 +77,7 @@ public class CitasRepositoryImpl implements CitasRepository {
 
 	@Override
 	public JsonObject update(String jsonCita) {
-		JsonObject cita = new Gson().fromJson(jsonCita, JsonObject.class);
+		JsonObject cita = JsonUtils.fromJson(jsonCita, JsonObject.class);
 		
 		cita.addProperty("citafechamodificacion", Utils.getFechaActual());
 
@@ -100,7 +93,7 @@ public class CitasRepositoryImpl implements CitasRepository {
 
 	@Override
 	public JsonObject save(String jsonCita) {
-		JsonObject cita = new Gson().fromJson(jsonCita, JsonObject.class);
+		JsonObject cita = JsonUtils.fromJson(jsonCita, JsonObject.class);
 		
 		cita.addProperty("citaid", jdbcTemplate.queryForObject("SELECT nextval('doctorcitas_citaid_seq') as id;", Long.class));
 		cita.addProperty("citafechacreacion", Utils.getFechaActual());

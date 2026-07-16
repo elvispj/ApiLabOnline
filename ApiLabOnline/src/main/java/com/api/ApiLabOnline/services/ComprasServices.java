@@ -1,10 +1,11 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.api.ApiLabOnline.repository.ComprasRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -30,7 +31,7 @@ public class ComprasServices {
 	}
 	
 	public JsonObject saveOrUpdate(String compra) {
-		JsonObject jsonCompra = new Gson().fromJson(compra, JsonObject.class);
+		JsonObject jsonCompra = JsonUtils.fromJson(compra, JsonObject.class);
 		if(jsonCompra.has("compraid") && jsonCompra.get("compraid")!=null 
 				&& jsonCompra.get("compraid").getAsInt()>0)
 			return comprasRepository.update(compra);

@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -7,7 +9,6 @@ import org.springframework.stereotype.Service;
 import com.api.ApiLabOnline.repository.ClientesRepository;
 import com.api.ApiLabOnline.repository.OrdenesRepository;
 import com.api.ApiLabOnline.repository.OrdenesdetalleRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -31,7 +32,7 @@ public class OrdenesService {
 	}
 
 	public JsonObject save(String jsonOrden) {
-		JsonObject orden = new Gson().fromJson(jsonOrden, JsonObject.class);
+		JsonObject orden = JsonUtils.fromJson(jsonOrden, JsonObject.class);
 		if(orden.get("ordenid")!=null && orden.get("ordenid").getAsInt()>0) {
 			return ordenesRepository.update(jsonOrden);
 		} else {

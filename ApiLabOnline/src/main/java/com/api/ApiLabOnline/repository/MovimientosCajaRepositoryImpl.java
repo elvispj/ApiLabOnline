@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -9,7 +11,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -31,9 +32,7 @@ public class MovimientosCajaRepositoryImpl implements MovimientosCajaRepository 
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from movimientoscaja order by 1 desc limit 1000", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -43,9 +42,7 @@ public class MovimientosCajaRepositoryImpl implements MovimientosCajaRepository 
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from movimientoscaja order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -60,14 +57,14 @@ public class MovimientosCajaRepositoryImpl implements MovimientosCajaRepository 
 	@Override
 	public JsonObject update(String movimientoscaja) {
 		log.info("Actualizando \n"+movimientoscaja.toString());
-		JsonObject jsonMovientosCaja = new Gson().fromJson(movimientoscaja, JsonObject.class);
+		JsonObject jsonMovientosCaja = JsonUtils.fromJson(movimientoscaja, JsonObject.class);
 		return jsonMovientosCaja;
 	}
 
 	@Override
 	public JsonObject save(String movimientoscaja) {
 		log.info("Guardado \n"+movimientoscaja.toString());
-		JsonObject jsonMovimientosCaja = new Gson().fromJson(movimientoscaja, JsonObject.class);
+		JsonObject jsonMovimientosCaja = JsonUtils.fromJson(movimientoscaja, JsonObject.class);
 		
 		jsonMovimientosCaja.addProperty("movimientoid", jdbcTemplate.queryForObject("SELECT nextval('movimientoscaja_movimientoid_seq') as id;", Long.class));
 //		jsonMovimientosCaja.addProperty("tipomovimientoid", "ESTU");

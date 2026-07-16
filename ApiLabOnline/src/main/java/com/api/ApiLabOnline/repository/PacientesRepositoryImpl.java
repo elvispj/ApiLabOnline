@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -31,9 +32,7 @@ public class PacientesRepositoryImpl implements PacientesRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from pacientes where pacienteactivo is true order by 1 desc ", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -43,9 +42,7 @@ public class PacientesRepositoryImpl implements PacientesRepository {
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from pacientes where pacienteactivo is true order by 1 desc limit ? offset ?", 
 				new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -55,9 +52,7 @@ public class PacientesRepositoryImpl implements PacientesRepository {
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from pacientes where pacienteactivo is true "
 				+" and doctorid=? order by 1 desc", 
 				new JsonObjectRowMapper(), doctorid);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -74,7 +69,7 @@ public class PacientesRepositoryImpl implements PacientesRepository {
 
 	@Override
 	public JsonObject save(String jsonPaciente) {
-		JsonObject paciente = new Gson().fromJson(jsonPaciente, JsonObject.class);
+		JsonObject paciente = JsonUtils.fromJson(jsonPaciente, JsonObject.class);
 		
 		paciente.addProperty("pacienteid", jdbcTemplate.queryForObject("SELECT nextval('pacientes_pacienteid_seq') as id;", Long.class));
 		paciente.addProperty("pacienteactivo", true);
@@ -98,7 +93,7 @@ public class PacientesRepositoryImpl implements PacientesRepository {
 
 	@Override
 	public JsonElement update(String jsonPaciente) {
-		JsonObject paciente = new Gson().fromJson(jsonPaciente, JsonObject.class);
+		JsonObject paciente = JsonUtils.fromJson(jsonPaciente, JsonObject.class);
 		paciente.addProperty("pacientefechamodificacion", Utils.getFechaActual());
 
 		Object[] parametros = {paciente.get("pacienteactivo").getAsBoolean(), paciente.get("doctorid").getAsInt(), paciente.get("pacientenombre").getAsString(), 

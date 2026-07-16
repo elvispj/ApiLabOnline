@@ -1,10 +1,11 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.api.ApiLabOnline.repository.CitasRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -34,7 +35,7 @@ public class CitasService {
 	}
 
 	public JsonObject save(String jsonCita) {
-		JsonObject cita = new Gson().fromJson(jsonCita, JsonObject.class);
+		JsonObject cita = JsonUtils.fromJson(jsonCita, JsonObject.class);
 		if(cita.has("citaid") && cita.get("citaid")!=null 
 				&& cita.get("citaid").getAsInt()>0)
 			return citasRepository.update(jsonCita);

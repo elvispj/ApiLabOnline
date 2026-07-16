@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -32,9 +33,7 @@ public class ProveedoresRepositoryImpl implements ProveedoresRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from proveedores where proveedoractivo is true order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -45,9 +44,7 @@ public class ProveedoresRepositoryImpl implements ProveedoresRepository {
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from proveedores where proveedoractivo is true order by 1 desc limit ? offset ?", 
 				new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -65,7 +62,7 @@ public class ProveedoresRepositoryImpl implements ProveedoresRepository {
 	@Override
 	public JsonObject update(String proveedores) {
 		log.info("Actualizando \n"+proveedores.toString());
-		JsonObject jsonproveedores = new Gson().fromJson(proveedores, JsonObject.class);
+		JsonObject jsonproveedores = JsonUtils.fromJson(proveedores, JsonObject.class);
 		jsonproveedores.addProperty("proveedorfechamodificacion", Utils.getFechaActual());
 		Object[] parametros = {
 				jsonproveedores.get("proveedoractivo").getAsBoolean(), jsonproveedores.get("proveedornombre").getAsString(), 
@@ -78,7 +75,7 @@ public class ProveedoresRepositoryImpl implements ProveedoresRepository {
 	@Override
 	public JsonObject save(String proveedores) {
 		log.info("Guardado \n"+proveedores.toString());
-		JsonObject jsonProveedores = new Gson().fromJson(proveedores, JsonObject.class);
+		JsonObject jsonProveedores = JsonUtils.fromJson(proveedores, JsonObject.class);
 		
 		jsonProveedores.addProperty("proveedorid", jdbcTemplate.queryForObject("SELECT nextval('proveedores_proveedorid_seq') as id;", Long.class));
 		jsonProveedores.addProperty("proveedoractivo", true);

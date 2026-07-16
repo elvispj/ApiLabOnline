@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -9,7 +11,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -31,9 +32,7 @@ public class PagosDetalleRepositoryImpl implements PagosDetalleRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from pagodetalle where pagodetalleactivo is true order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -44,9 +43,7 @@ public class PagosDetalleRepositoryImpl implements PagosDetalleRepository {
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from pagodetalle where pagodetalleactivo is true order by 1 desc limit ? offset ?", 
 				new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -57,9 +54,7 @@ public class PagosDetalleRepositoryImpl implements PagosDetalleRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaDetalle = jdbcTemplate.query("select * FROM pagodetalle WHERE pagodetalleactivo is true and pagoid=? order by pagodetalleid", 
 				new JsonObjectRowMapper(), parametros);
-		for(JsonObject jsonObjecto: listaDetalle) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaDetalle);
 	    return lista;
 	}
 
@@ -73,7 +68,7 @@ public class PagosDetalleRepositoryImpl implements PagosDetalleRepository {
 	@Override
 	public void update(String pagoDetalle) {
 		log.info("Actualizando \n"+pagoDetalle.toString());
-		JsonObject jsonPagosDetalle = new Gson().fromJson(pagoDetalle, JsonObject.class);
+		JsonObject jsonPagosDetalle = JsonUtils.fromJson(pagoDetalle, JsonObject.class);
 		jsonPagosDetalle.addProperty("pagodetallefechamodificacion", Utils.getFechaActual());
 		Object[] parametros = {
 				jsonPagosDetalle.get("pagodetalleactivo").getAsBoolean(), jsonPagosDetalle.get("pagodetalleimporte").getAsDouble(), 
@@ -85,7 +80,7 @@ public class PagosDetalleRepositoryImpl implements PagosDetalleRepository {
 	@Override
 	public JsonObject save(String pagodetalle) {
 		log.info("Guardado \n"+pagodetalle.toString());
-		JsonObject jsonPagoDetalle = new Gson().fromJson(pagodetalle, JsonObject.class);
+		JsonObject jsonPagoDetalle = JsonUtils.fromJson(pagodetalle, JsonObject.class);
 		
 		jsonPagoDetalle.addProperty("pagodetalleid", jdbcTemplate.queryForObject("SELECT nextval('pagodetalle_pagodetalleid_seq') as id;", Long.class));
 		jsonPagoDetalle.addProperty("pagodetalleactivo", true);

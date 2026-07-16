@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,7 +21,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.api.ApiLabOnline.repository.InventarioRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -61,7 +62,7 @@ public class InventarioServices {
 	}
 
 	public JsonObject save(MultipartFile multipartFile, String inventario, HttpServletRequest request) {
-		JsonObject jsonInventario = new Gson().fromJson(inventario, JsonObject.class);
+		JsonObject jsonInventario = JsonUtils.fromJson(inventario, JsonObject.class);
 		JsonObject response = new JsonObject();
 		String path="";
 		jsonInventario.remove("inventarioimagen");
@@ -89,7 +90,7 @@ public class InventarioServices {
 	}
 	
 	public JsonObject saveOrUpdate(String inventario) {
-		JsonObject jsonInventario = new Gson().fromJson(inventario, JsonObject.class);
+		JsonObject jsonInventario = JsonUtils.fromJson(inventario, JsonObject.class);
 		if(jsonInventario.has("inventarioid") && jsonInventario.get("inventarioid")!=null 
 				&& jsonInventario.get("inventarioid").getAsInt()>0)
 			return inventarioRepository.update(inventario);

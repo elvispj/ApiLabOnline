@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -29,9 +30,7 @@ public class DoctoresRepositoryImpl implements DoctoresRepository {
 	public JsonArray all() {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from doctores where doctoractivo is true order by doctornombre ", new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -40,9 +39,7 @@ public class DoctoresRepositoryImpl implements DoctoresRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from doctores order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -74,7 +71,7 @@ public class DoctoresRepositoryImpl implements DoctoresRepository {
 
 	@Override
 	public JsonObject update(String jsonDoctor) {
-		JsonObject doctor = new Gson().fromJson(jsonDoctor, JsonObject.class);
+		JsonObject doctor = JsonUtils.fromJson(jsonDoctor, JsonObject.class);
 
 		doctor.addProperty("doctorfechamodificacion", Utils.getFechaActual());
 
@@ -90,7 +87,7 @@ public class DoctoresRepositoryImpl implements DoctoresRepository {
 
 	@Override
 	public JsonObject save(String jsonDoctor) {
-		JsonObject doctor = new Gson().fromJson(jsonDoctor, JsonObject.class);
+		JsonObject doctor = JsonUtils.fromJson(jsonDoctor, JsonObject.class);
 		
 		doctor.addProperty("doctorid", jdbcTemplate.queryForObject("SELECT nextval('doctores_doctorid_seq') as id;", Long.class));
 		doctor.addProperty("doctoractivo", true);
