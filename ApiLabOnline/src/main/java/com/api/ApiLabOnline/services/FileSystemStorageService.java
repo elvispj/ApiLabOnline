@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -39,8 +40,8 @@ public class FileSystemStorageService implements StorageServices {
 			if(file.isEmpty()) {
 				throw new RuntimeException("Faile to storage empity file");
 			}
-			String filename=file.getOriginalFilename();
-			Path destinationFile = rootLocation.resolve(Paths.get(filename)).normalize().toAbsolutePath();
+			String filename = StringUtils.cleanPath(file.getOriginalFilename());
+			Path destinationFile = resolveWithinRoot(filename);
 			try(InputStream inputStream = file.getInputStream()){
 				Files.copy(inputStream, destinationFile, StandardCopyOption.REPLACE_EXISTING);
 			} 
@@ -55,7 +56,7 @@ public class FileSystemStorageService implements StorageServices {
 	@Override
 	public Resource loadAsResource(String filename) {
 		try {
-			Path file = rootLocation.resolve(filename);
+			Path file = resolveWithinRoot(StringUtils.cleanPath(filename));
 			Resource resource = new UrlResource((file.toUri()));
 			if(resource.exists() || resource.isReadable()){
 				return resource;
@@ -67,6 +68,15 @@ public class FileSystemStorageService implements StorageServices {
 			e.printStackTrace();
 			throw new RuntimeException("Could not read file",e);
 		}
+	}
+
+	private Path resolveWithinRoot(String filename) {
+		Path base = rootLocation.toAbsolutePath().normalize();
+		Path resolved = base.resolve(filename).normalize();
+		if (!resolved.startsWith(base)) {
+			throw new RuntimeException("Cannot access file outside of the storage directory: " + filename);
+		}
+		return resolved;
 	}
 
 }

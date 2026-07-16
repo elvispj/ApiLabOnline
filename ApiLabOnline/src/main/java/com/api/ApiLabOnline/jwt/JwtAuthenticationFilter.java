@@ -44,7 +44,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     	try{
 	        final String token = getTokenFromRequest(request);
 	        String username;
-	        log.info("valida >>"+token);
 	        if(token ==null) {
 	        	log.info("Validacion de token no exitosa ");
 	            filterChain.doFilter(request, response);
@@ -94,8 +93,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private String getTokenFromRequest(HttpServletRequest request) {
         final String authHeader=request.getHeader(HttpHeaders.AUTHORIZATION);
-        
-        log.info("authHeader >> "+authHeader);
 //        
 //        Enumeration headerNames = request.getHeaderNames();
 //        while(headerNames.hasMoreElements()) {
