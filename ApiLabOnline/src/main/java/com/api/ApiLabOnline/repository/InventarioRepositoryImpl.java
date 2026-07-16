@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
@@ -19,7 +21,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -40,9 +41,7 @@ public class InventarioRepositoryImpl implements InventarioRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from inventario where inventarioactivo is true order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -59,9 +58,7 @@ public class InventarioRepositoryImpl implements InventarioRepository {
 				+ "where i.inventarioactivo is true "
 				+ "order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -71,9 +68,7 @@ public class InventarioRepositoryImpl implements InventarioRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from inventario where inventarioactivo is true order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -87,7 +82,7 @@ public class InventarioRepositoryImpl implements InventarioRepository {
 	@Override
 	public JsonObject update(String inventario) {
 		log.info("Actualizando \n"+inventario.toString());
-		JsonObject jsonInventario = new Gson().fromJson(inventario, JsonObject.class);
+		JsonObject jsonInventario = JsonUtils.fromJson(inventario, JsonObject.class);
 		jsonInventario.addProperty("inventariofechamodificacion", Utils.getFechaActual());
 		String filename="INVENTARIO_"+jsonInventario.get("inventarioid").getAsInt()
 				+"_"+jsonInventario.get("inventarioimagen").getAsString()+".jpeg";
@@ -109,7 +104,7 @@ public class InventarioRepositoryImpl implements InventarioRepository {
 	@Override
 	public JsonObject save(String inventario) {
 		log.info("Guardado \n"+inventario.toString());
-		JsonObject jsonInventario = new Gson().fromJson(inventario, JsonObject.class);
+		JsonObject jsonInventario = JsonUtils.fromJson(inventario, JsonObject.class);
 		
 		jsonInventario.addProperty("inventarioid", jdbcTemplate.queryForObject("SELECT nextval('inventario_inventarioid_seq') as id;", Long.class));
 		jsonInventario.addProperty("inventarioactivo", true);

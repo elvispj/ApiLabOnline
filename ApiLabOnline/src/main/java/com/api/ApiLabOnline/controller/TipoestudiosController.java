@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.controller;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.api.ApiLabOnline.services.TipoestudiosService;
-import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 @RestController
@@ -26,20 +27,20 @@ public class TipoestudiosController {
 	@GetMapping("/all/")
 	public String getAll(){
 		log.info("get all");
-		return new Gson().toJson(tipoestudiosService.all());
+		return JsonUtils.toJson(tipoestudiosService.all());
 	}
 	
 	@GetMapping("/list/")
 	public String getList(@RequestParam("limit") int limit,@RequestParam("offset") int offset){
 		log.info("Si llego all limit["+limit+"] offset["+offset+"]");
-		return new Gson().toJson(tipoestudiosService.list(limit, offset));
+		return JsonUtils.toJson(tipoestudiosService.list(limit, offset));
 	}
 	
 	@GetMapping("/search/{tipoestudioid}")
 	public String getById(@PathVariable("tipoestudioid") Long tipoestudioid){
 		log.info("Si llego byid "+tipoestudioid);
 		JsonObject orden =tipoestudiosService.findById(tipoestudioid); 
-		return new Gson().toJson(orden);
+		return JsonUtils.toJson(orden);
 	}
 	
 	@PostMapping("/save")
@@ -47,7 +48,7 @@ public class TipoestudiosController {
 		log.info("Si llego save "+jsonTipoestudio);
 		JsonObject nuevaorden =tipoestudiosService.save(jsonTipoestudio);
 		log.info("Nueva orden == "+nuevaorden.toString());
-		return new Gson().toJson(nuevaorden);
+		return JsonUtils.toJson(nuevaorden);
 	}
 
 }

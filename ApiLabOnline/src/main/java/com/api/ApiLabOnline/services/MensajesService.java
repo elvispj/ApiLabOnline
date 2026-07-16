@@ -1,10 +1,11 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.api.ApiLabOnline.repository.MensajesRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -32,7 +33,7 @@ public class MensajesService {
 	}
 
 	public JsonObject save(String jsonMensaje) {
-		JsonObject cita = new Gson().fromJson(jsonMensaje, JsonObject.class);
+		JsonObject cita = JsonUtils.fromJson(jsonMensaje, JsonObject.class);
 		if(cita.has("mensajeid") && cita.get("mensajeid")!=null 
 				&& cita.get("mensajeid").getAsInt()>0)
 			return mensajesRepository.update(jsonMensaje);

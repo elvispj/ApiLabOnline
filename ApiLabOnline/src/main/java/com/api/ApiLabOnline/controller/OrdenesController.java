@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.controller;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -11,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.api.ApiLabOnline.services.OrdenesService;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -29,21 +30,21 @@ public class OrdenesController {
 		response.addProperty("data", (list!=null ? list.toString() : "[]"));
 		response.addProperty("totalRecords", (list!=null ? list.size() : 0));
 		response.addProperty("filteredRecords", "");
-		return new Gson().toJson(response);
+		return JsonUtils.toJson(response);
 	}
 	
 	@GetMapping("/list")
 	public String getAll(){
-		return new Gson().toJson(ordenesService.listOrdenes(10000, 1));
+		return JsonUtils.toJson(ordenesService.listOrdenes(10000, 1));
 	}
 	
 	@GetMapping("/search/{ordenid}")
 	public String getById(@PathVariable("ordenid") Long ordenid){
-		return new Gson().toJson(ordenesService.findById(ordenid));
+		return JsonUtils.toJson(ordenesService.findById(ordenid));
 	}
 	
 	@PostMapping("/save")
 	public String saveUpdate(@RequestBody String jsonOrden){
-		return new Gson().toJson(ordenesService.save(jsonOrden));
+		return JsonUtils.toJson(ordenesService.save(jsonOrden));
 	}
 }

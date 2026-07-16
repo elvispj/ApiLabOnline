@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -9,7 +11,6 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -28,9 +29,7 @@ public class TipoestudiosRepositoryImpl implements TipoestudiosRepository {
 	public JsonArray all() {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from tipoestudios where tipoestudioactivo is true order by tipoestudionombre ", new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -39,9 +38,7 @@ public class TipoestudiosRepositoryImpl implements TipoestudiosRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from tipoestudios order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -57,7 +54,7 @@ public class TipoestudiosRepositoryImpl implements TipoestudiosRepository {
 
 	@Override
 	public JsonObject save(String jsonTipoestudio) {
-		JsonObject tipoestudio = new Gson().fromJson(jsonTipoestudio, JsonObject.class);
+		JsonObject tipoestudio = JsonUtils.fromJson(jsonTipoestudio, JsonObject.class);
 		
 		tipoestudio.addProperty("tipoestudioid", jdbcTemplate.queryForObject("SELECT nextval('tipoestudios_tipoestudioid_seq') as id;", Long.class));
 		

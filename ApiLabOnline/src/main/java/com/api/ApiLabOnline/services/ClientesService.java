@@ -1,10 +1,11 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.api.ApiLabOnline.repository.ClientesRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -31,7 +32,7 @@ public class ClientesService {
 	}
 
 	public JsonObject save(String jsonCliente) {
-		JsonObject cliente = new Gson().fromJson(jsonCliente, JsonObject.class);
+		JsonObject cliente = JsonUtils.fromJson(jsonCliente, JsonObject.class);
 		if(cliente.has("clienteid") && cliente.get("clienteid")!=null 
 				&& cliente.get("clienteid").getAsInt()>0)
 			return clientesRepository.update(jsonCliente);

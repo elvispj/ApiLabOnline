@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -9,7 +11,6 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -28,9 +29,7 @@ public class PermisosRepositoryImpl implements PermisosRepository {
 	public JsonArray all() {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from permisos where permisoactivo is true order by 1 ", new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -57,7 +56,7 @@ public class PermisosRepositoryImpl implements PermisosRepository {
 
 	@Override
 	public JsonObject save(String jsonPermiso) {
-		JsonObject permiso = new Gson().fromJson(jsonPermiso, JsonObject.class);
+		JsonObject permiso = JsonUtils.fromJson(jsonPermiso, JsonObject.class);
 		
 //		permiso.addProperty("tipoestudioid", jdbcTemplate.queryForObject("SELECT nextval('tipoestudios_tipoestudioid_seq') as id;", Long.class));
 //		

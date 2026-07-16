@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -31,9 +32,7 @@ public class EstudiosRepositoryImpl implements EstudiosRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from estudios where estudioactivo is true order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -43,9 +42,7 @@ public class EstudiosRepositoryImpl implements EstudiosRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from estudios where estudioactivo is true order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -63,7 +60,7 @@ public class EstudiosRepositoryImpl implements EstudiosRepository {
 	@Override
 	public JsonObject save(String estudio) {
 		log.debug("Guardado \n"+estudio.toString());
-		JsonObject jsonEstudio = new Gson().fromJson(estudio, JsonObject.class);
+		JsonObject jsonEstudio = JsonUtils.fromJson(estudio, JsonObject.class);
 		
 		jsonEstudio.addProperty("estudioid", jdbcTemplate.queryForObject("SELECT nextval('estudios_estudioid_seq') as id;", Long.class));
 		jsonEstudio.addProperty("estudioactivo", true);
@@ -86,7 +83,7 @@ public class EstudiosRepositoryImpl implements EstudiosRepository {
 	@Override
 	public JsonObject update(String estudio) {
 		log.debug("Actualizando \n"+estudio.toString());
-		JsonObject jsonEstudio = new Gson().fromJson(estudio, JsonObject.class);
+		JsonObject jsonEstudio = JsonUtils.fromJson(estudio, JsonObject.class);
 		jsonEstudio.addProperty("estudiofechamodificacion", Utils.getFechaActual());
 		Object[] parametros = {
 				jsonEstudio.get("estudioactivo").getAsBoolean(), jsonEstudio.get("estudionombre").getAsString(), 

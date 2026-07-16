@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -29,9 +31,7 @@ public class EspecialidadesRepositoryImpl implements EspecialidadesRepository {
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select e.* from especialidades e join especialidaddoctor d using(especialidadid)"
 				+" where especialidaddoctoractivo is true and doctorid=? order by 1", 
 				new JsonObjectRowMapper(), doctorid);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 

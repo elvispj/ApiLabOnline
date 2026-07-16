@@ -1,10 +1,11 @@
 package com.api.ApiLabOnline.services;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.api.ApiLabOnline.repository.PagosRepository;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -38,7 +39,7 @@ public class PagosServices {
 	}
 	
 	public JsonObject saveOrUpdate(String pago) {
-		JsonObject jsonPagos = new Gson().fromJson(pago, JsonObject.class);
+		JsonObject jsonPagos = JsonUtils.fromJson(pago, JsonObject.class);
 		JsonArray listaPagosDetalle = jsonPagos.get("pagodetalle").getAsJsonArray();
 		if(listaPagosDetalle!=null && listaPagosDetalle.size()>0) {
 			if(jsonPagos.has("pagoid") && jsonPagos.get("pagoid")!=null 
@@ -51,10 +52,10 @@ public class PagosServices {
 			for(int i=0; i<listaPagosDetalle.size(); i++) {
 				JsonObject detallepago = listaPagosDetalle.get(i).getAsJsonObject();
 //				System.out.println(">>> "+detallepago.get("movimientoscaja"));
-				JsonObject movimientoscaja = movimientosCajaService.save(new Gson().toJson(detallepago.get("movimientoscaja")));
+				JsonObject movimientoscaja = movimientosCajaService.save(JsonUtils.toJson(detallepago.get("movimientoscaja")));
 				detallepago.addProperty("pagoid", jsonPagos.get("pagoid").getAsInt());
 				detallepago.addProperty("movimientocajaid", movimientoscaja.get("movimientoid").getAsInt());
-				detallepago = pagoDetalleServices.save(new Gson().toJson(detallepago));
+				detallepago = pagoDetalleServices.save(JsonUtils.toJson(detallepago));
 			}
 			return jsonPagos;
 		} else {

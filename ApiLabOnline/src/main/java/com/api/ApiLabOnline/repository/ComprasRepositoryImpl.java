@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -32,9 +33,7 @@ public class ComprasRepositoryImpl implements ComprasRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from compras where compraactivo is true order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -54,9 +53,7 @@ public class ComprasRepositoryImpl implements ComprasRepository {
 				+"GROUP BY 1,2,3,4,5,6,7,8,9,10,11 "
 				+"order by compraid desc ", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -66,9 +63,7 @@ public class ComprasRepositoryImpl implements ComprasRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from compras where compraactivo is true order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -87,7 +82,7 @@ public class ComprasRepositoryImpl implements ComprasRepository {
 	@Override
 	public JsonObject update(String compras) {
 		log.debug("Actualizando \n"+compras.toString());
-		JsonObject jsonCompras = new Gson().fromJson(compras, JsonObject.class);
+		JsonObject jsonCompras = JsonUtils.fromJson(compras, JsonObject.class);
 		jsonCompras.addProperty("comprafechamodificacion", Utils.getFechaActual());
 		Object[] parametros = {
 				jsonCompras.get("compraactivo").getAsBoolean(), jsonCompras.get("compranumeroarticulos").getAsString(), 
@@ -103,7 +98,7 @@ public class ComprasRepositoryImpl implements ComprasRepository {
 	@Override
 	public JsonObject save(String compras) {
 		log.debug("Guardado \n"+compras.toString());
-		JsonObject jsonCompras = new Gson().fromJson(compras, JsonObject.class);
+		JsonObject jsonCompras = JsonUtils.fromJson(compras, JsonObject.class);
 		
 		jsonCompras.addProperty("compraid", jdbcTemplate.queryForObject("SELECT nextval('compras_compraid_seq') as id;", Long.class));
 		jsonCompras.addProperty("compraactivo", true);

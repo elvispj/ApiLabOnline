@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -29,9 +30,7 @@ public class MensajesRepositoryImpl implements MensajesRepository {
 	public JsonArray getMensajetipos() {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from mensajetipos where mensajetipoactivo is true order by mensajetiponombre", new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -40,9 +39,7 @@ public class MensajesRepositoryImpl implements MensajesRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {"ELI",doctorid};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from mensajes where mensajeestatusid!=? and doctorid=? order by mensajefechacreacion desc", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -51,9 +48,7 @@ public class MensajesRepositoryImpl implements MensajesRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {"ELI",clienteid};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from mensajes where mensajeestatusid!=? and clienteid=? order by mensajefechacreacion desc", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -72,7 +67,7 @@ public class MensajesRepositoryImpl implements MensajesRepository {
 
 	@Override
 	public JsonObject update(String jsonMensaje) {
-		JsonObject mensaje = new Gson().fromJson(jsonMensaje, JsonObject.class);
+		JsonObject mensaje = JsonUtils.fromJson(jsonMensaje, JsonObject.class);
 		
 		mensaje.addProperty("mensajefechamodificacion", Utils.getFechaActual());
 		if(!mensaje.has("mensajerespuesta") || mensaje.get("mensajerespuesta")==null 
@@ -103,7 +98,7 @@ public class MensajesRepositoryImpl implements MensajesRepository {
 
 	@Override
 	public JsonObject save(String jsonMensaje) {
-		JsonObject mensaje = new Gson().fromJson(jsonMensaje, JsonObject.class);
+		JsonObject mensaje = JsonUtils.fromJson(jsonMensaje, JsonObject.class);
 		
 		mensaje.addProperty("mensajeid", jdbcTemplate.queryForObject("SELECT nextval('mensajes_mensajeid_seq') as id;", Long.class));
 		mensaje.addProperty("mensajefechacreacion", Utils.getFechaActual());

@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.repository;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.api.ApiLabOnline.utils.Utils;
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -31,9 +32,7 @@ public class TipoProductosRepositoryImpl implements TipoProductosRepository {
 		JsonArray lista = new JsonArray();
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from tipoproducto where tipoproductoactivo is true order by 1 desc", 
 				new JsonObjectRowMapper());
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -43,9 +42,7 @@ public class TipoProductosRepositoryImpl implements TipoProductosRepository {
 		JsonArray lista = new JsonArray();
 		Object[] parameters = {limit, offset};
 		List<JsonObject> listaJsonObject = jdbcTemplate.query("select * from tipoproducto where tipoproductoactivo is true order by 1 desc limit ? offset ?", new JsonObjectRowMapper(), parameters);
-		for(JsonObject jsonObjecto: listaJsonObject) {
-			lista.add(jsonObjecto);
-		}
+		JsonUtils.addAll(lista, listaJsonObject);
 		return lista;
 	}
 
@@ -63,7 +60,7 @@ public class TipoProductosRepositoryImpl implements TipoProductosRepository {
 	@Override
 	public JsonObject update(String tipoproducto) {
 		log.debug("Actualizando \n"+tipoproducto.toString());
-		JsonObject jsonTipoProducto = new Gson().fromJson(tipoproducto, JsonObject.class);
+		JsonObject jsonTipoProducto = JsonUtils.fromJson(tipoproducto, JsonObject.class);
 		jsonTipoProducto.addProperty("tipoproductofechamodificacion", Utils.getFechaActual());
 		Object[] parametros = {
 				jsonTipoProducto.get("tipoproductoactivo").getAsBoolean(), jsonTipoProducto.get("tipoproductonombre").getAsString(), 
@@ -78,7 +75,7 @@ public class TipoProductosRepositoryImpl implements TipoProductosRepository {
 	@Override
 	public JsonObject save(String tipoproducto) {
 		log.debug("Guardado \n"+tipoproducto.toString());
-		JsonObject jsonTipoProducto = new Gson().fromJson(tipoproducto, JsonObject.class);
+		JsonObject jsonTipoProducto = JsonUtils.fromJson(tipoproducto, JsonObject.class);
 		
 		jsonTipoProducto.addProperty("tipoproductoid", jdbcTemplate.queryForObject("SELECT nextval('tipoproducto_tipoproductoid_seq') as id;", Long.class));
 		jsonTipoProducto.addProperty("tipoproductoactivo", true);

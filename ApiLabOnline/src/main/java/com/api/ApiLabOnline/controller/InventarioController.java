@@ -1,5 +1,7 @@
 package com.api.ApiLabOnline.controller;
 
+import com.api.ApiLabOnline.utils.JsonUtils;
+
 import java.io.IOException;
 import java.nio.file.Files;
 
@@ -22,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.api.ApiLabOnline.services.InventarioServices;
-import com.google.gson.Gson;
 
 @RestController
 @RequestMapping(path="api/v1/inventario")
@@ -34,22 +35,22 @@ public class InventarioController {
 	
 	@GetMapping("/all")
 	public String getAll(){
-		return new Gson().toJson(inventarioServices.getAll());
+		return JsonUtils.toJson(inventarioServices.getAll());
 	}
 	
 	@GetMapping("/allTipoProducto")
 	public String getAllTipoProducto(){
-		return new Gson().toJson(inventarioServices.getAllTipoProducto());
+		return JsonUtils.toJson(inventarioServices.getAllTipoProducto());
 	}
 	
 	@GetMapping("/list")
 	public String list(@RequestParam("limit") int limit,@RequestParam("offset") int offset){
-		return new Gson().toJson(inventarioServices.list(limit, offset));
+		return JsonUtils.toJson(inventarioServices.list(limit, offset));
 	}
 	
 	@GetMapping("/search/{inventarioid}")
 	public String getById(@PathVariable("inventarioid") Long inventarioid){
-		return new Gson().toJson(inventarioServices.getById(inventarioid));
+		return JsonUtils.toJson(inventarioServices.getById(inventarioid));
 	}
 	
 	@PostMapping("/saveWithImage")
@@ -57,13 +58,13 @@ public class InventarioController {
 			@RequestParam("inventarioimagen") MultipartFile multipartFile,
 			@RequestParam("inventario") String jsonInventario){
 		log.info("Salva inventario ");
-		return new Gson().toJson(inventarioServices.save(multipartFile, jsonInventario, request));
+		return JsonUtils.toJson(inventarioServices.save(multipartFile, jsonInventario, request));
 	}
 	
 	@PostMapping("/save")
 	public String saveUpdate(@RequestBody String inventario){
 		log.info("Salva inventario "+inventario);
-		return new Gson().toJson(inventarioServices.saveOrUpdate(inventario));
+		return JsonUtils.toJson(inventarioServices.saveOrUpdate(inventario));
 	}
 	
 	@GetMapping("/image/{filename}")
