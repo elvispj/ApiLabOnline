@@ -33,7 +33,6 @@ public class UsuarioRepositoryImpl implements UsuarioRepository {
 				return usuario.get(0);
 	    	log.info("No encontro informacion del usuario");
 	    } catch (EmptyResultDataAccessException e) {
-	    	e.printStackTrace();
 	    	log.info("No encontro informacion del usuario");
 	    }
         return null;

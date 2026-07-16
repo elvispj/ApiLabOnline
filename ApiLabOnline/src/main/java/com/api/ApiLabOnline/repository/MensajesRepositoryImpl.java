@@ -64,9 +64,6 @@ public class MensajesRepositoryImpl implements MensajesRepository {
 	    } catch (EmptyResultDataAccessException e) {
 	    	log.info("No encontro informacion de la cita");
 	        return null;
-	    } catch(Exception ex) {
-	    	ex.printStackTrace();
-	    	return null;
 	    }
 	}
 

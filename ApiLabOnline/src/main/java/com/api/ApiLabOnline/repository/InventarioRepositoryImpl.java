@@ -149,7 +149,7 @@ public class InventarioRepositoryImpl implements InventarioRepository {
 	
 			return inventario.get("inventarioimagen").getAsString();
 		}catch (IOException e) {
-			e.printStackTrace();
+			log.error("Error al almacenar la imagen del inventario", e);
 			throw new RuntimeException("Faile to store file",e);
 		}
 	}
@@ -168,7 +168,7 @@ public class InventarioRepositoryImpl implements InventarioRepository {
 			}
 			
 		}catch(MalformedURLException e) {
-			e.printStackTrace();
+			log.error("Error al leer la imagen del inventario", e);
 			throw new RuntimeException("Could not read file",e);
 		}
 	}

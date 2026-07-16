@@ -119,7 +119,7 @@ public class AuthService {
 		Usuario usuario =usuarioService.findByUsuariocorreo(username);
 
         if(usuario==null)
-        	new UsernameNotFoundException("No se encontro el usuario.");
+        	throw new UsernameNotFoundException("No se encontro el usuario.");
 
 //        if(SecurityContextHolder.getContext().getAuthentication()==null) {
             

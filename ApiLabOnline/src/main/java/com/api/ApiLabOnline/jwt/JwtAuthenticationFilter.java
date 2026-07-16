@@ -76,15 +76,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     		log.error(e.getMessage());
 	        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, e.getMessage());
     	}catch(IOException e) {
-    		e.printStackTrace();
+    		log.error("Error de E/S procesando el token JWT", e);
 			response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-//    		throw new IOException(e);
     	}catch(ServletException e) {
-    		e.printStackTrace();
+    		log.error("Error de servlet procesando el token JWT", e);
 			response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-//    		throw new ServletException(e);
     	} catch (Exception e) {
-			e.printStackTrace();
+			log.error("Error inesperado procesando el token JWT", e);
 			response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
 		}finally {
 	    	log.info("\t***** TERMINA FILTER ***** ");

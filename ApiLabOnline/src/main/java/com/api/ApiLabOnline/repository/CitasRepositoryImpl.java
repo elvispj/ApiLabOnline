@@ -76,9 +76,6 @@ public class CitasRepositoryImpl implements CitasRepository {
 	    } catch (EmptyResultDataAccessException e) {
 	    	log.info("No encontro informacion de la cita");
 	        return null;
-	    } catch(Exception ex) {
-	    	ex.printStackTrace();
-	    	return null;
 	    }
 	}
 

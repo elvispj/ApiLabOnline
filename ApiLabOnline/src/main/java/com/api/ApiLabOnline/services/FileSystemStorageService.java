@@ -10,6 +10,8 @@ import java.nio.file.StandardCopyOption;
 
 import javax.annotation.PostConstruct;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -18,7 +20,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class FileSystemStorageService implements StorageServices {
-	
+
+	private Logger log = LogManager.getLogger(this.getClass());
+
 	@Value("${media.location}")
 	private String mediaLocation;
 	
@@ -47,7 +51,7 @@ public class FileSystemStorageService implements StorageServices {
 	
 			return filename;
 		}catch (IOException e) {
-			e.printStackTrace();
+			log.error("Error al almacenar el archivo", e);
 			throw new RuntimeException("Faile to store file",e);
 		}
 	}
@@ -64,7 +68,7 @@ public class FileSystemStorageService implements StorageServices {
 			}
 			
 		}catch(MalformedURLException e) {
-			e.printStackTrace();
+			log.error("Error al leer el archivo", e);
 			throw new RuntimeException("Could not read file",e);
 		}
 	}
