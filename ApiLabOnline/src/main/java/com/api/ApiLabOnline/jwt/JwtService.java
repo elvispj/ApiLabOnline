@@ -6,8 +6,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+import org.springframework.beans.factory.annotation.Value;
 //import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.api.ApiLabOnline.entity.Usuario;
 
@@ -18,8 +20,11 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
-	
-	private static final String SECRET_KEY = "5DFG5DF5DFG5DFG5DFG5DFG5DFG5DFG5DFG5DFG5DFG5DFG5DFGG54DF35G43FD54G35FD4G35DF4DG35DF4";
+
+	@Value("${jwt.secret:}")
+	private String secretKey;
+
+	private Key signingKey;
 
 	public String getToken(Usuario user) {
 		return getToken(new HashMap<>(), user);
@@ -58,8 +63,16 @@ public class JwtService {
 	}
 
 	private Key getKey() {
-		byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-		return Keys.hmacShaKeyFor(keyBytes);
+		if (signingKey == null) {
+			if (!StringUtils.hasText(secretKey)) {
+				throw new IllegalStateException(
+						"JWT secret is not configured. Set the JWT_SECRET environment variable "
+								+ "(a Base64-encoded value of at least 256 bits).");
+			}
+			byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+			signingKey = Keys.hmacShaKeyFor(keyBytes);
+		}
+		return signingKey;
 	}
 
     public String getUserNameFromToken(String token) {

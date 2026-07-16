@@ -64,19 +64,23 @@ public class AuthService {
 				.refreshtoken(jwtService.getRefreshToken(usuario))
 				.modulos(null)
 				.build();
-		log.info("Get User >> "+usuario.toString());
-		log.info("Return>>",res.toString());
+		log.info("Login exitoso para el usuario {}", usuario.getUsuariocorreo());
 		return res;
 	}
 
 	public AuthResponse update(ChangeRequest request) {
-		log.info("Update "+request.toString());
-		Usuario user =usuarioService.findByUsuariocorreo(request.getUsername());
+		log.info("Update password request for user {}", request.getUsername());
+		Usuario user = usuarioService.findByUsuariocorreo(request.getUsername());
+		if (user == null || !passwordEncoder.matches(request.getPassword(), user.getUsuariopwd())) {
+			throw new UsernameNotFoundException("El usuario o la contrasenia es incorrecta");
+		}
+		if (!StringUtils.hasText(request.getPasswordnew())
+				|| !request.getPasswordnew().equals(request.getPasswordnewconfirm())) {
+			throw new IllegalArgumentException("La nueva contrasenia no coincide o esta vacia");
+		}
 		user.setUsuariopwd(passwordEncoder.encode(request.getPasswordnew()));
-		log.info("Update >> "+user.toString());
-		
 		usuarioService.save(user);
-		
+
 		return AuthResponse.builder()
 				.usuario(user)
 				.token(jwtService.getToken(user))
@@ -84,7 +88,7 @@ public class AuthService {
 	}
 
 	public AuthResponse register(Usuario usuario) {
-		log.info("Register "+usuario.toString());
+		log.info("Register para el usuario {}", usuario.getUsuariocorreo());
 		usuario.setUsuarioactivo(true);
 		usuario.setUsuariopwd(passwordEncoder.encode(usuario.getUsuariopwd()));
 		usuario.setUsuariofechacreacion(Utils.getFecha());
